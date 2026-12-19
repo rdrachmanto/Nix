@@ -19,21 +19,34 @@
 
 
   environment.systemPackages = with pkgs; [
-    cliphist
-
     # WM-specific settings
     # bar, notifications, OSD, launcher, etc.
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-    vicinae
+    # inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+    jq
+
+    libnotify
+    fuzzel
     brightnessctl
+    awww
+    udiskie
+
+    inputs.qml-niri.packages.${pkgs.stdenv.hostPlatform.system}.quickshell
+    pkgs.kdePackages.qtdeclarative
+    
+    grim
+    slurp
+    
+    wl-clipboard
+    wl-clip-persist
+    cliphist
 
     # Desktop
     firefox
     alacritty
+    qbittorrent
 
     adwaita-icon-theme
     nautilus
-    udiskie
     
     celluloid
     zathura
@@ -43,19 +56,28 @@
     powertop
     nvtopPackages.nvidia
 
-    # Virtualization
-    distrobox
+    yt-dlp
 
     (pkgs.texlive.combine {
       inherit (pkgs.texlive) scheme-medium
         wrapfig capt-of;
       # Add other packages here
     })
-    
     texlive.combined.scheme-medium
     texlivePackages.wrapfig2
+    typst
+    tinymist
+
+    claude-code
 
     # Programming languages
+    dbeaver-bin
+
+    phpPackages.composer
+    php
+    phpactor
+    phpstan
+
     gnumake
     gcc
     
@@ -81,7 +103,10 @@
     # R  # Don't forget to do `install.packages("languageserver")` in the R console
     
     # Dev Niceties
+    emacs-pgtk
     vscode-fhs
+
+    winbox4
     
     # Niri-specific
     xwayland-satellite
@@ -145,6 +170,7 @@
     fontconfig.enable = true;
     packages = with pkgs; [
       nerd-fonts.iosevka
+      maple-mono.NF
     ];
   };
 
@@ -157,6 +183,7 @@
 
   services = {
     # xserver.enable = true;
+
     xserver.videoDrivers = [
       "modesetting"
       "nvidia"
@@ -168,11 +195,13 @@
       enable = true;
     };
     fwupd.enable = true;
-    emacs = {
-      enable = true;
-      defaultEditor = true;
-      startWithGraphical = true;
-      package = pkgs.emacs-pgtk;
+
+    pipewire.wireplumber.extraConfig."10-bluez" = {
+      "monitor.bluez.properties" = {
+        "bluez5.roles" = [ "a2dp_sink" "a2dp_source" "hfp_ag" "hsp_ag" ];
+        "bluez5.hfphsp-backend" = "native";
+        "bluez5.enable-msbc" = true;
+      };
     };
 
     greetd = {
@@ -233,6 +262,16 @@
     };
   };
 
+  systemd.user.services.bt-agent = {
+     description = "Bluetooth pairing agent";
+     wantedBy = [ "graphical-session.target" ];
+     partOf = [ "graphical-session.target" ];
+     serviceConfig = {
+       ExecStart = "${pkgs.bluez-tools}/bin/bt-agent -c NoInputNoOutput";
+       Restart = "on-failure";
+     };
+   };
+
   virtualisation.podman = {
     enable = true;
     dockerCompat = true;
@@ -240,7 +279,14 @@
 
   hardware = {
     graphics.enable = true;
-    bluetooth.enable = true;
+    bluetooth = {
+      enable = true;
+      settings.General = {
+        ControllerMode = "dual";
+        Experimental = true;
+        JustWorksRepairing = "always";
+      };
+    };      
     nvidia = {
       modesetting.enable = true;
       powerManagement.enable = false;

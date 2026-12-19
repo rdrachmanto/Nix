@@ -9,16 +9,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
+    quickshell = {
+      url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    qml-niri = {
+      url = "github:imiric/qml-niri/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.quickshell.follows = "quickshell";
     };
   };
-
-  nixConfig = {
-    extra-substituters = [ "https://noctalia.cachix.org" ];
-    extra-trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" ];
-  };
-  
   outputs = { self, nixpkgs, home-manager, quadlet-nix, ... }@inputs:
     let
       system = "x86_64-linux";
@@ -44,11 +44,11 @@
 	  }
         ];
       };
-      nixosConfigurations.alexandria = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.heimdall = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = { inherit inputs; };
         modules = [
-          ./hosts/alexandria/alexandria.nix
+          ./hosts/heimdall/heimdall.nix
         ];
       };
     };
